@@ -8,7 +8,6 @@ import fr.alexdoru.configlib.lib.gui.elements.ClickGuiButton;
 import fr.alexdoru.configlib.lib.utils.EnumUtil;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.util.EnumChatFormatting;
-import net.minecraft.util.MathHelper;
 import org.lwjgl.input.Mouse;
 
 import java.io.IOException;
@@ -17,9 +16,6 @@ import java.util.Locale;
 
 public class RendererEditGuiScreenV2 extends AbstractRendererEditGuiScreen<RendererPositionV2> {
 
-    private static final double SCALE_STEP = 0.1d;
-    private static final int ANCHORED_SIDE_COLOR = 0xFFFF0000;
-    private static final int SIDE_COLOR = 0xFF555555;
     private static final int ALIGNMENT_DOT_COLOR = 0xFF8A8A8F;
 
     private final IRendererV2 rendererV2;
@@ -51,7 +47,7 @@ public class RendererEditGuiScreenV2 extends AbstractRendererEditGuiScreen<Rende
     public void initGui() {
         if (this.resolution != null) {
             // the screen got resized, keep the position that was being edited
-            this.moveAnchorToBox();
+            this.setRelativeFromPosition();
         }
         super.initGui();
     }
@@ -68,48 +64,13 @@ public class RendererEditGuiScreenV2 extends AbstractRendererEditGuiScreen<Rende
         this.rendererV2.renderDummy(this.resolution);
         GlStateManager.popMatrix();
         if (this.dragging) {
-            this.moveAnchorToBox();
+            this.setRelativeFromPosition();
         }
-        this.drawBoxOutline();
+        RendererBoxUtil.drawBoxOutline(this.rendererPosition, this.resolution);
     }
 
-    /**
-     * Puts the anchor back on the last rendered box, so that it matches
-     * what is on screen after the box got clamped inside the screen
-     */
-    private void moveAnchorToBox() {
-        final RendererAlignment alignment = this.rendererPosition.getAlignment();
-        final double anchorX = this.rendererPosition.getBoxX() + alignment.xFactor * this.rendererPosition.getBoxWidth();
-        final double anchorY = this.rendererPosition.getBoxY() + alignment.yFactor * this.rendererPosition.getBoxHeight();
-        this.rendererPosition.setRelativePosition(anchorX / this.resolution.getScaledWidth(), anchorY / this.resolution.getScaledHeight());
-    }
-
-    private void drawBoxOutline() {
-        final int left = MathHelper.floor_float(rendererPosition.getBoxX());
-        final int top = MathHelper.floor_float(rendererPosition.getBoxY());
-        final int right = MathHelper.ceiling_float_int(rendererPosition.getBoxX() + rendererPosition.getBoxWidth());
-        final int bottom = MathHelper.ceiling_float_int(rendererPosition.getBoxY() + rendererPosition.getBoxHeight());
-        final RendererAlignment alignment = rendererPosition.getAlignment();
-        final boolean leftAnchored = alignment.xFactor == 0f;
-        final boolean rightAnchored = alignment.xFactor == 1f;
-        final boolean topAnchored = alignment.yFactor == 0f;
-        final boolean bottomAnchored = alignment.yFactor == 1f;
-        // red sides are drawn last so they cover the corner pixels shared with the gray sides
-        for (final boolean anchoredPass : new boolean[]{false, true}) {
-            final int color = anchoredPass ? ANCHORED_SIDE_COLOR : SIDE_COLOR;
-            if (topAnchored == anchoredPass) {
-                GuiUtil.drawHorizontalLine(left, right - 1, top, color);
-            }
-            if (bottomAnchored == anchoredPass) {
-                GuiUtil.drawHorizontalLine(left, right - 1, bottom - 1, color);
-            }
-            if (leftAnchored == anchoredPass) {
-                GuiUtil.drawVerticalLine(left, top - 1, bottom - 1, color);
-            }
-            if (rightAnchored == anchoredPass) {
-                GuiUtil.drawVerticalLine(right - 1, top - 1, bottom - 1, color);
-            }
-        }
+    private void setRelativeFromPosition() {
+        RendererBoxUtil.setRelativeFromPosition(this.rendererPosition, this.resolution);
     }
 
     @Override
@@ -141,7 +102,7 @@ public class RendererEditGuiScreenV2 extends AbstractRendererEditGuiScreen<Rende
     protected boolean handleExtraButtonClick(MouseButton button, int mouseX, int mouseY) {
         if ((button.isLeft() || button.isRight()) && alignmentButton.mousePressed(mouseX, mouseY)) {
             rendererPosition.setAlignment(rendererPosition.getAlignment().cycle(button.isLeft() ? 1 : -1));
-            this.moveAnchorToBox();
+            this.setRelativeFromPosition();
             return true;
         }
         if (button.isLeft()) {
@@ -153,6 +114,12 @@ public class RendererEditGuiScreenV2 extends AbstractRendererEditGuiScreen<Rende
                 this.changeScale(-1);
                 return true;
             }
+        }
+        if (button.isRight() && RendererBoxUtil.isMouseOverBox(rendererPosition, mouseX, mouseY)) {
+            rendererPosition.setAlignment(rendererPosition.getAlignment().cycle(1));
+            this.setRelativeFromPosition();
+            GuiUtil.playButtonClickSound();
+            return true;
         }
         return false;
     }
@@ -168,7 +135,7 @@ public class RendererEditGuiScreenV2 extends AbstractRendererEditGuiScreen<Rende
     protected void mouseReleased(int mouseX, int mouseY, int mouseButton) {
         super.mouseReleased(mouseX, mouseY, mouseButton);
         if (MouseButton.from(mouseButton).isLeft()) {
-            this.moveAnchorToBox();
+            this.setRelativeFromPosition();
         }
     }
 
@@ -182,13 +149,12 @@ public class RendererEditGuiScreenV2 extends AbstractRendererEditGuiScreen<Rende
     }
 
     private void changeScale(int direction) {
-        final double newScale = Math.round((rendererPosition.getScale() + direction * SCALE_STEP) * 10d) / 10d;
-        rendererPosition.setScale(newScale);
+        RendererBoxUtil.changeScale(this.rendererPosition, direction);
     }
 
     @Override
     public void onGuiClosed() {
-        this.moveAnchorToBox();
+        this.setRelativeFromPosition();
     }
 
 }

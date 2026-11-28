@@ -4,7 +4,6 @@ import fr.alexdoru.configlib.api.ColorPalette;
 import fr.alexdoru.configlib.lib.gui.GuiUtil;
 import fr.alexdoru.configlib.lib.utils.FormattingCodeUtil;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.audio.PositionedSoundRecord;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.util.EnumChatFormatting;
@@ -83,7 +82,7 @@ public class ClickGuiButton extends Gui {
     public boolean mousePressed(int mouseX, int mouseY) {
         final boolean isPressed = mouseX >= this.xPosition && mouseY >= this.yPosition && mouseX < this.xPosition + this.width && mouseY < this.yPosition + this.height;
         if (isPressed) {
-            Minecraft.getMinecraft().getSoundHandler().playSound(PositionedSoundRecord.create(new ResourceLocation("gui.button.press"), 1.0F));
+            GuiUtil.playButtonClickSound();
         }
         return isPressed;
     }

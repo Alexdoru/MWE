@@ -5,9 +5,7 @@ import fr.alexdoru.configlib.api.ConfigGuiAction;
 import fr.alexdoru.configlib.lib.gui.GuiUtil;
 import fr.alexdoru.configlib.lib.gui.MouseButton;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.audio.PositionedSoundRecord;
 import net.minecraft.util.EnumChatFormatting;
-import net.minecraft.util.ResourceLocation;
 
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
@@ -17,15 +15,19 @@ public class ActionGuiButton implements SizedElement {
     private static final int TEXT_PADDING = 2;
 
     private final Minecraft mc = Minecraft.getMinecraft();
-    private final Method action;
+    private final Runnable action;
     private final String displayString;
     private String visibleString;
     private int posX, posY;
 
     public ActionGuiButton(Method action) {
+        this(action.getAnnotation(ConfigGuiAction.class).displayString(), () -> invokeAction(action));
+    }
+
+    public ActionGuiButton(String displayString, Runnable action) {
         this.action = action;
-        this.displayString = action.getAnnotation(ConfigGuiAction.class).displayString();
-        this.visibleString = this.displayString;
+        this.displayString = displayString;
+        this.visibleString = displayString;
     }
 
     public void draw(ColorPalette colorPalette, int mouseX, int mouseY) {
@@ -35,14 +37,14 @@ public class ActionGuiButton implements SizedElement {
 
     public boolean mouseClicked(int mouseX, int mouseY, MouseButton mouseButton) {
         if (mouseButton.isLeft() && isMouseHovering(mouseX, mouseY)) {
-            mc.getSoundHandler().playSound(PositionedSoundRecord.create(new ResourceLocation("gui.button.press"), 1.0F));
-            runAction();
+            GuiUtil.playButtonClickSound();
+            action.run();
             return true;
         }
         return false;
     }
 
-    private void runAction() {
+    private static void invokeAction(Method action) {
         try {
             action.invoke(null);
         } catch (IllegalAccessException | InvocationTargetException e) {

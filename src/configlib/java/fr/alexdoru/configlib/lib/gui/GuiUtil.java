@@ -1,17 +1,25 @@
 package fr.alexdoru.configlib.lib.gui;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.audio.PositionedSoundRecord;
 import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.WorldRenderer;
 import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
+import net.minecraft.util.ResourceLocation;
 import org.lwjgl.opengl.GL11;
 
 public final class GuiUtil {
 
+    private static final ResourceLocation BUTTON_CLICK_SOUND = new ResourceLocation("gui.button.press");
+
     private GuiUtil() {}
+
+    public static void playButtonClickSound() {
+        Minecraft.getMinecraft().getSoundHandler().playSound(PositionedSoundRecord.create(BUTTON_CLICK_SOUND, 1.0F));
+    }
 
     public static void drawRect(Box box, int color) {
         Gui.drawRect(box.LEFT, box.TOP, box.RIGHT, box.BOTTOM, color);

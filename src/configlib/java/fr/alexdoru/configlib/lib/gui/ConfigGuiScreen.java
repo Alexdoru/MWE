@@ -2,15 +2,18 @@ package fr.alexdoru.configlib.lib.gui;
 
 import fr.alexdoru.configlib.api.ColorPalette;
 import fr.alexdoru.configlib.api.IConfigTitleRenderer;
+import fr.alexdoru.configlib.api.IRenderer;
+import fr.alexdoru.configlib.api.IRendererV2;
 import fr.alexdoru.configlib.lib.ConfigCategoryContainer;
 import fr.alexdoru.configlib.lib.ConfigFieldContainer;
 import fr.alexdoru.configlib.lib.ConfigHandler;
 import fr.alexdoru.configlib.lib.RendererManager;
 import fr.alexdoru.configlib.lib.gui.elements.*;
-import net.minecraft.client.audio.PositionedSoundRecord;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.gui.GuiTextField;
 import net.minecraft.client.gui.ScaledResolution;
+import net.minecraft.util.ChatComponentText;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
@@ -28,7 +31,7 @@ public class ConfigGuiScreen extends GuiScreen {
     public static final int PADDING = 6;
     public static final int ELEMENT_GAP = 4;
 
-    private static final ResourceLocation BLUR = new ResourceLocation("configlib", "blur.json");
+    static final ResourceLocation BLUR = new ResourceLocation("configlib", "blur.json");
 
     private final ConfigHandler configHandler;
     private final String configName;
@@ -39,6 +42,8 @@ public class ConfigGuiScreen extends GuiScreen {
     private final List<ConfigUIElement> configElements = new ArrayList<>();
     private final List<ConfigUIElement> renderedConfigElements = new ArrayList<>();
     private final List<ActionGuiButton> actionButtons = new ArrayList<>();
+    @Nullable
+    private final ActionGuiButton editHudsButton;
     private GuiTextField searchField;
     private String selectedCategory = "";
     private SliderGuiButton lastInteractedSlider;
@@ -114,6 +119,11 @@ public class ConfigGuiScreen extends GuiScreen {
         for (final Method action : guiActions) {
             this.actionButtons.add(new ActionGuiButton(action));
         }
+        if (rendererManager.getHudRenderers().isEmpty()) {
+            this.editHudsButton = null;
+        } else {
+            this.editHudsButton = new ActionGuiButton("Edit active HUDs", () -> openAllRenderersEditScreen(rendererManager));
+        }
         if (!this.configElements.isEmpty()) {
             this.setFocusedCategory(this.configElements.get(0).getCategory());
         }
@@ -136,19 +146,26 @@ public class ConfigGuiScreen extends GuiScreen {
         CATEGORY_BOX.RIGHT = GUI_INSIDE.LEFT + GUI_WIDTH / 5;
         final int categoryContentHeight = getCategoryContentHeight();
         final int categoryMaxY = CATEGORY_BOX.TOP + categoryContentHeight + 2 * PADDING;
-        if (this.actionButtons.isEmpty()) {
-            CATEGORY_BOX.BOTTOM = Math.min(categoryMaxY, GUI_INSIDE.BOTTOM);
-        } else {
-            int actionsHeight = 0;
-            for (final ActionGuiButton actionButton : this.actionButtons) {
-                actionsHeight += actionButton.getHeight();
-            }
-            CATEGORY_BOX.BOTTOM = Math.min(categoryMaxY, GUI_INSIDE.BOTTOM - actionsHeight - PADDING);
-            int buttonY = GUI_INSIDE.BOTTOM - actionsHeight;
-            for (final ActionGuiButton actionButton : this.actionButtons) {
-                actionButton.setLayout(CATEGORY_BOX.LEFT, buttonY, CATEGORY_BOX.getWidth());
-                buttonY += actionButton.getHeight();
-            }
+        int actionsHeight = 0;
+        for (final ActionGuiButton actionButton : this.actionButtons) {
+            actionsHeight += actionButton.getHeight();
+        }
+        int categoryBottomLimit = GUI_INSIDE.BOTTOM;
+        if (!this.actionButtons.isEmpty()) {
+            categoryBottomLimit -= actionsHeight + PADDING;
+        }
+        final int editHudsButtonGap = ELEMENT_GAP / 2;
+        if (this.editHudsButton != null) {
+            categoryBottomLimit -= editHudsButtonGap + this.editHudsButton.getHeight();
+        }
+        CATEGORY_BOX.BOTTOM = Math.min(categoryMaxY, categoryBottomLimit);
+        if (this.editHudsButton != null) {
+            this.editHudsButton.setLayout(CATEGORY_BOX.LEFT, CATEGORY_BOX.BOTTOM + editHudsButtonGap, CATEGORY_BOX.getWidth());
+        }
+        int buttonY = GUI_INSIDE.BOTTOM - actionsHeight;
+        for (final ActionGuiButton actionButton : this.actionButtons) {
+            actionButton.setLayout(CATEGORY_BOX.LEFT, buttonY, CATEGORY_BOX.getWidth());
+            buttonY += actionButton.getHeight();
         }
 
         CONFIG_BOX.LEFT = CATEGORY_BOX.RIGHT + PADDING;
@@ -256,6 +273,9 @@ public class ConfigGuiScreen extends GuiScreen {
         for (final ActionGuiButton actionButton : this.actionButtons) {
             actionButton.draw(colorPalette, mouseX, mouseY);
         }
+        if (this.editHudsButton != null) {
+            this.editHudsButton.draw(colorPalette, mouseX, mouseY);
+        }
 
         if (this.lastInteractedOverlay != null) {
             this.lastInteractedOverlay.drawOverlay(colorPalette, mouseX, mouseY);
@@ -287,6 +307,9 @@ public class ConfigGuiScreen extends GuiScreen {
             if (actionButton.mouseClicked(mouseX, mouseY, button)) {
                 return;
             }
+        }
+        if (this.editHudsButton != null && this.editHudsButton.mouseClicked(mouseX, mouseY, button)) {
+            return;
         }
         if (CATEGORY_BOX.isMouseInBox(mouseX, mouseY)) {
             final boolean consumedClick = forEachVisible(this.categoryElements, CATEGORY_BOX, this.categoryScrollbar.getScroll(), (element, drawY) ->
@@ -364,7 +387,7 @@ public class ConfigGuiScreen extends GuiScreen {
         }
         if (lastInteractedSlider != null && (keyCode == Keyboard.KEY_LEFT || keyCode == Keyboard.KEY_RIGHT)) {
             lastInteractedSlider.updateSliderFromIncrement(keyCode == Keyboard.KEY_LEFT ? -1 : 1);
-            this.mc.getSoundHandler().playSound(PositionedSoundRecord.create(new ResourceLocation("gui.button.press"), 1.0F));
+            GuiUtil.playButtonClickSound();
             return;
         }
         if (searchField != null) {
@@ -443,6 +466,22 @@ public class ConfigGuiScreen extends GuiScreen {
     @Override
     public boolean doesGuiPauseGame() {
         return false;
+    }
+
+    private void openAllRenderersEditScreen(RendererManager rendererManager) {
+        boolean hasEnabledV2Renderer = false;
+        for (final IRenderer renderer : rendererManager.getHudRenderers()) {
+            if (renderer instanceof IRendererV2 && renderer.getPosition().isEnabled()) {
+                hasEnabledV2Renderer = true;
+                break;
+            }
+        }
+        final Minecraft mc = Minecraft.getMinecraft();
+        if (hasEnabledV2Renderer) {
+            mc.displayGuiScreen(new AllRenderersEditGuiScreen(this.configHandler, rendererManager, this));
+        } else if (mc.thePlayer != null) {
+            mc.thePlayer.addChatMessage(new ChatComponentText(EnumChatFormatting.RED + "No HUD is enabled, enable a HUD first to edit its position"));
+        }
     }
 
     private int getCategoryContentHeight() {

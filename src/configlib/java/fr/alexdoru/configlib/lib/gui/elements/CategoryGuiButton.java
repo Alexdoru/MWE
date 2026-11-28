@@ -2,10 +2,9 @@ package fr.alexdoru.configlib.lib.gui.elements;
 
 import fr.alexdoru.configlib.api.ColorPalette;
 import fr.alexdoru.configlib.lib.gui.ConfigGuiScreen;
+import fr.alexdoru.configlib.lib.gui.GuiUtil;
 import fr.alexdoru.configlib.lib.gui.MouseButton;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.audio.PositionedSoundRecord;
-import net.minecraft.util.ResourceLocation;
 
 public class CategoryGuiButton implements SizedElement {
 
@@ -34,7 +33,7 @@ public class CategoryGuiButton implements SizedElement {
     public boolean mouseClicked(int mouseX, int mouseY, MouseButton mouseButton) {
         if (mouseButton.isLeft() && this.isMouseHovering(mouseX, mouseY)) {
             this.configGui.setFocusedCategory(this.categoryName);
-            Minecraft.getMinecraft().getSoundHandler().playSound(PositionedSoundRecord.create(new ResourceLocation("gui.button.press"), 1.0F));
+            GuiUtil.playButtonClickSound();
             return true;
         }
         return false;
