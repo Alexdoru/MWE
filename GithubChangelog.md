@@ -1,16 +1,17 @@
 ## Changelog
 
-- new : Base location labels - in world labels indicating which base is where when holding the compass during Mega Walls games
-- new : add config to show the class count HUD at the bottom of the tablist
-- new : add config to sort classes per team in the class count HUD
-- add tab completion for dead players during Mega Walls games
-- fix : hitbox of pinned arrows now take the color of the player instead of being white
-- delete capture the flag mini-game
+- all HUD now have a configurable size and alignment
+- all active HUD can now be edited from the same menu
+- configurable text can now be edited from the config menu such as name icons and hacker detector chat prefix
+- improve color selection screen
+- mod keybinds now show in the config menu
+- mwe keybinds now work on mouse buttons
+- added link to changelog in config menu
+- fix : leather armor feature now work on self
 
 ## Api
 
-- api : add `ColorUtil`, `RenderUtil`, `StringUtil`, `TabCompletionUtil` and `MapUtil`
-- api : add `IClassInfo`, `IMethodInfo` and `IFieldInfo` to handle ASM mappings, and move the ASM helper methods to `IClassNodeTransformer`
+- add `IRendererV2` allowing for custom HUD size and alignment
 
 Use `/mwe` to open the config menu. To install the mod you need to use forge and drop the .jar file in your `.minecraft\mods` folder.
 See more information about installation [here](https://github.com/Alexdoru/MegaWallsEnhancements#installation).

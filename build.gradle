@@ -18,7 +18,7 @@ plugins {
 
 apply plugin: 'net.minecraftforge.gradle.forge'
 
-version = "4.10"
+version = "4.11"
 group = "fr.alexdoru"
 archivesBaseName = "MWE"
 
