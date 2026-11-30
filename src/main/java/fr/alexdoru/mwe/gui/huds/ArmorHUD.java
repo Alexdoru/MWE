@@ -38,7 +38,7 @@ public class ArmorHUD extends AbstractRenderer {
         final int width;
         final int height;
         if (MWEConfig.horizontalArmorHUD) {
-            width = ICON_SIZE * 4;
+            width = ICON_SIZE * 4 + getHorizontalSpacing() * 3;
             height = ICON_SIZE;
         } else {
             width = ICON_SIZE;
@@ -72,7 +72,7 @@ public class ArmorHUD extends AbstractRenderer {
                 drawItemStack(stack, x, y);
             }
             if (MWEConfig.horizontalArmorHUD) {
-                x += ICON_SIZE;
+                x += ICON_SIZE + getHorizontalSpacing();
             } else {
                 y += ICON_SIZE;
             }
@@ -103,6 +103,10 @@ public class ArmorHUD extends AbstractRenderer {
         }
         RenderHelper.disableStandardItemLighting();
         GlStateManager.disableLighting();
+    }
+
+    private static int getHorizontalSpacing() {
+        return MWEConfig.showArmorDurability && MWEConfig.showArmorDurabilityAsNumber ? 3 : 0;
     }
 
 }
