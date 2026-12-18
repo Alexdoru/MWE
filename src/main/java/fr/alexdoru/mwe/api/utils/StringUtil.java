@@ -104,7 +104,7 @@ public final class StringUtil {
             if (text.charAt(i) == '§' && i + 1 < maxIndex) {
                 final char format = text.charAt(i + 1);
                 if (isFormatColor(format)) {
-                    if (format >= 'A' && format <= 'R') {
+                    if (format >= 'A' && format <= 'F') {
                         return Character.toLowerCase(format);
                     } else {
                         return format;
