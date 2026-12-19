@@ -436,6 +436,13 @@ public final class MWEApi {
 
     }
 
+    public static final class Template {
+        public static int getRenegadePinnedArrowsCount(String playername) {
+            final List<Long> list = MWE.INSTANCE().getRenegadeTracker().getArrowsForPlayer(playername);
+            return list != null ? list.size() : 0;
+        }
+    }
+
     public static final class ReportList {
 
         private ReportList() {}
