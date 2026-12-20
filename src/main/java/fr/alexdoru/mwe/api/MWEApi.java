@@ -436,13 +436,6 @@ public final class MWEApi {
 
     }
 
-    public static final class Template {
-        public static int getRenegadePinnedArrowsCount(String playername) {
-            final List<Long> list = MWE.INSTANCE().getRenegadeTracker().getArrowsForPlayer(playername);
-            return list != null ? list.size() : 0;
-        }
-    }
-
     public static final class ReportList {
 
         private ReportList() {}
@@ -586,6 +579,24 @@ public final class MWEApi {
             new DelayedTask(task, ticks);
         }
 
+    }
+
+    public static final class MW {
+
+        private MW() {}
+
+        /**
+         * Returns the number of arrows currently pinned to the specified player.
+         *
+         * <p>This method should only be called during a Mega Walls game:
+         * <pre>{@code
+         * MWEApi.Scoreboard.getScoreboardParser().isInMwGame()
+         * }</pre>
+         */
+        public static int getRenegadeArrowsCountOfPlayer(String playername) {
+            final List<Long> list = MWE.INSTANCE().getRenegadeTracker().getArrowsForPlayer(playername);
+            return list != null ? list.size() : 0;
+        }
     }
 
 }
