@@ -325,6 +325,21 @@ public final class MWEApi {
 
     }
 
+    public static final class MW {
+
+        private MW() {}
+
+        /**
+         * Returns the number of arrows currently pinned to the specified player,
+         * when playing Reneage during games of Mega Walls
+         */
+        public static int getRenegadeArrowsCountOfPlayer(String playername) {
+            final List<Long> list = MWE.INSTANCE().getRenegadeTracker().getArrowsForPlayer(playername);
+            return list != null ? list.size() : 0;
+        }
+
+    }
+
     public static final class Names {
 
         private Names() {}
