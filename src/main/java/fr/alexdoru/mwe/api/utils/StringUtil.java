@@ -1,5 +1,7 @@
 package fr.alexdoru.mwe.api.utils;
 
+import org.jetbrains.annotations.NotNull;
+
 import java.util.Arrays;
 
 public final class StringUtil {
@@ -39,8 +41,8 @@ public final class StringUtil {
     }
 
     private static char getLastFormattingCharOf(String text, int maxIndex) {
-        for (int i = maxIndex - 1; i >= 0; --i) {
-            if (text.charAt(i) == '§' && i + 1 < maxIndex) {
+        for (int i = maxIndex - 2; i >= 0; --i) {
+            if (text.charAt(i) == '§') {
                 final char format = text.charAt(i + 1);
                 if (isFormatCharacter(format)) {
                     if (format >= 'A' && format <= 'R') {
@@ -49,19 +51,20 @@ public final class StringUtil {
                         return format;
                     }
                 }
+                --i;
             }
         }
-        return 0;
+        return '\0';
     }
 
     /**
      * Returns the last formatting code of a String
      * <p>
-     * Returns 0 if it can't find any formatting code
+     * Returns '\0' if it can't find any formatting code
      * <p>
      * Returns a single character
      */
-    public static char getLastFormattingCharOf(String text) {
+    public static char getLastFormattingCharOf(@NotNull String text) {
         return getLastFormattingCharOf(text, text.length());
     }
 
@@ -72,19 +75,19 @@ public final class StringUtil {
      * <p>
      * Returns a single character as a String
      */
-    public static String getLastFormattingCodeOf(String text) {
+    public static String getLastFormattingCodeOf(@NotNull String text) {
         final char c = getLastFormattingCharOf(text);
-        return c == 0 ? "" : String.valueOf(c);
+        return c == '\0' ? "" : String.valueOf(c);
     }
 
     /**
      * Returns the last formatting char before the first occurence of a certain target in a String
      * <p>
-     * Returns 0 if it can't find any formatting code
+     * Returns '\0' if it can't find any formatting code
      */
-    public static char getLastFormattingCharBefore(String message, String target) {
+    public static char getLastFormattingCharBefore(@NotNull String message, @NotNull String target) {
         final int index = message.indexOf(target);
-        return index == -1 ? 0 : getLastFormattingCharOf(message, index);
+        return index == -1 ? '\0' : getLastFormattingCharOf(message, index);
     }
 
     /**
@@ -94,14 +97,14 @@ public final class StringUtil {
      * <p>
      * Returns a single character as a String
      */
-    public static String getLastFormattingCodeBefore(String message, String target) {
+    public static String getLastFormattingCodeBefore(@NotNull String message, @NotNull String target) {
         final char c = getLastFormattingCharBefore(message, target);
-        return c == 0 ? "" : String.valueOf(c);
+        return c == '\0' ? "" : String.valueOf(c);
     }
 
     private static char getLastColorCharOf(String text, int maxIndex) {
-        for (int i = maxIndex - 1; i >= 0; --i) {
-            if (text.charAt(i) == '§' && i + 1 < maxIndex) {
+        for (int i = maxIndex - 2; i >= 0; --i) {
+            if (text.charAt(i) == '§') {
                 final char format = text.charAt(i + 1);
                 if (isFormatColor(format)) {
                     if (format >= 'A' && format <= 'F') {
@@ -110,19 +113,20 @@ public final class StringUtil {
                         return format;
                     }
                 }
+                --i;
             }
         }
-        return 0;
+        return '\0';
     }
 
     /**
      * Returns the last color code character
      * <p>
-     * Returns 0 if it can't find any color code
+     * Returns '\0' if it can't find any color code
      * <p>
      * Returns a single character
      */
-    public static char getLastColorCharOf(String text) {
+    public static char getLastColorCharOf(@NotNull String text) {
         return getLastColorCharOf(text, text.length());
     }
 
@@ -133,19 +137,19 @@ public final class StringUtil {
      * <p>
      * Returns a single character as a String
      */
-    public static String getLastColorCodeOf(String text) {
+    public static String getLastColorCodeOf(@NotNull String text) {
         final char c = getLastColorCharOf(text);
-        return c == 0 ? "" : String.valueOf(c);
+        return c == '\0' ? "" : String.valueOf(c);
     }
 
     /**
      * Returns the last color char before the first occurence of a certain target in a String
      * <p>
-     * Returns 0 if it can't find any color code
+     * Returns '\0' if it can't find any color code
      */
-    public static char getLastColorCharBefore(String message, String target) {
+    public static char getLastColorCharBefore(@NotNull String message, @NotNull String target) {
         final int index = message.indexOf(target);
-        return index == -1 ? 0 : getLastColorCharOf(message, index);
+        return index == -1 ? '\0' : getLastColorCharOf(message, index);
     }
 
     /**
@@ -155,9 +159,9 @@ public final class StringUtil {
      * <p>
      * Returns a single character as a String
      */
-    public static String getLastColorCodeBefore(String message, String target) {
+    public static String getLastColorCodeBefore(@NotNull String message, @NotNull String target) {
         final char c = getLastColorCharBefore(message, target);
-        return c == 0 ? "" : String.valueOf(c);
+        return c == '\0' ? "" : String.valueOf(c);
     }
 
     public static boolean isNullOrEmpty(String s) {
