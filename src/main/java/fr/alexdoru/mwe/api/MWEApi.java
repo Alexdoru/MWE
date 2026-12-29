@@ -5,6 +5,7 @@ import fr.alexdoru.mwe.MWE;
 import fr.alexdoru.mwe.api.asm.IClassNodeTransformer;
 import fr.alexdoru.mwe.api.enums.MWSkin;
 import fr.alexdoru.mwe.api.enums.MWTeam;
+import fr.alexdoru.mwe.api.utils.StringUtil;
 import fr.alexdoru.mwe.asm.MWELoadingPlugin;
 import fr.alexdoru.mwe.asm.interfaces.ChatComponentTextAccessor;
 import fr.alexdoru.mwe.chat.ChatUtil;
@@ -303,6 +304,21 @@ public final class MWEApi {
 
     }
 
+    public static final class Hypixel {
+
+        private Hypixel() {}
+
+        /**
+         * Returns the nick of the local player, if any
+         */
+        @Nullable
+        public static String getLocalPlayerNick() {
+            final String nick = MWEConfig.hypixelNick;
+            return StringUtil.isNullOrEmpty(nick) ? null : nick;
+        }
+        
+    }
+
     public static final class MojangApi {
 
         private MojangApi() {}
@@ -331,7 +347,7 @@ public final class MWEApi {
 
         /**
          * Returns the number of arrows currently pinned to the specified player,
-         * when playing Reneage during games of Mega Walls
+         * when playing Renegade during games of Mega Walls
          */
         public static int getRenegadeArrowsCountOfPlayer(String playername) {
             final List<Long> list = MWE.INSTANCE().getRenegadeTracker().getArrowsForPlayer(playername);
