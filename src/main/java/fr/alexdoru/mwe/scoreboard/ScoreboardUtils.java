@@ -59,18 +59,17 @@ public final class ScoreboardUtils {
     public static List<String> getFormattedSidebarText(@NotNull ScoreObjective objective) {
         final Scoreboard scoreboard = objective.getScoreboard();
         final Collection<Score> sortedScores = scoreboard.getSortedScores(objective);
-        List<Score> list = new ArrayList<>(sortedScores.size());
+        final List<Score> validScores = new ArrayList<>(sortedScores.size());
         for (final Score input : sortedScores) {
             if (input.getPlayerName() != null && !input.getPlayerName().startsWith("#")) {
-                list.add(input);
+                validScores.add(input);
             }
         }
-        if (list.size() > 15) {
-            list = Lists.newArrayList(Iterables.skip(list, list.size() - 15));
-        }
-        final List<String> lines = new ArrayList<>(list.size());
-        for (int i = list.size() - 1; i >= 0; i--) {
-            final Score score = list.get(i);
+
+        final int MAX_SIZE = 15;
+        final List<String> lines = new ArrayList<>(Math.min(validScores.size(), MAX_SIZE));
+        for (int i = validScores.size() - 1; i >= 0 && lines.size() != MAX_SIZE; i--) {
+            final Score score = validScores.get(i);
             lines.add(ScorePlayerTeam.formatPlayerName(scoreboard.getPlayersTeam(score.getPlayerName()), ""));
         }
         return lines;
