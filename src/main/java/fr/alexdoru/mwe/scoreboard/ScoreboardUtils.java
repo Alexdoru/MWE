@@ -66,9 +66,11 @@ public final class ScoreboardUtils {
             }
         }
 
-        final int MAX_SIZE = 15;
-        final List<String> lines = new ArrayList<>(Math.min(validScores.size(), MAX_SIZE));
-        for (int i = validScores.size() - 1; i >= 0 && lines.size() != MAX_SIZE; i--) {
+        final int amountOfScores = validScores.size();
+        final int maxSize = Math.min(amountOfScores, 15);
+        final int lastIndex = amountOfScores - maxSize;
+        final List<String> lines = new ArrayList<>(maxSize);
+        for (int i = amountOfScores - 1; i >= lastIndex; i--) {
             final Score score = validScores.get(i);
             lines.add(ScorePlayerTeam.formatPlayerName(scoreboard.getPlayersTeam(score.getPlayerName()), ""));
         }
